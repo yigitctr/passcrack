@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pass Cracker - Demo</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px }
+    .workers { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 12px }
+    .worker { border: 1px solid #ccc; padding: 8px; }
+    #controls { margin-bottom: 12px }
+    label { display: inline-block; width: 140px }
+    textarea { width: 100%; height: 120px }
+  </style>
+</head>
+<body>
+  <h1>Pass Cracker - Demo</h1>
+  <div id="controls">
+    <div>
+      <label>Ýþçi sayýsý:</label>
+      <input id="numWorkersInput" type="number" min="1" max="64" value="8">
+    </div>
+    <div>
+      <label>Maks parola uzunluðu:</label>
+      <input id="maxLenInput" type="number" min="1" max="12" value="5">
+    </div>
+    <div>
+      <label>Hedef MD5 hash:</label>
+      <input id="hashInput" type="text" style="width:60%" value="54d75975e615f0638b6181592a4d929f">
+    </div>
+    <div style="margin-top:8px">
+      <button id="startBtn">Baþlat</button>
+      <button id="stopBtn">Durdur</button>
+    </div>
+  </div>
+
+  <div id="main">Main page status:</div>
+  <div id="mainlog" style="border:1px solid #eee; padding:8px; margin:8px 0; background:#fafafa"></div>
+
+  <h2>Workers</h2>
+  <div class="workers" id="workersContainer"></div>
+
+  <script>
+    // Minimal wiring to allow coordinator.js to use DOM. Coordinator will still auto-run in repository version.
+    document.getElementById('startBtn').addEventListener('click', function() {
+      // Reload page to restart coordinator script with current inputs
+      var num = parseInt(document.getElementById('numWorkersInput').value,10) || 8
+      var max = parseInt(document.getElementById('maxLenInput').value,10) || 5
+      var hash = document.getElementById('hashInput').value || ''
+      // Store in sessionStorage so coordinator.js can read if extended later
+      sessionStorage.setItem('pc_numWorkers', num)
+      sessionStorage.setItem('pc_maxLen', max)
+      sessionStorage.setItem('pc_hash', hash)
+      location.reload()
+    })
+
+    document.getElementById('stopBtn').addEventListener('click', function() {
+      // simple way to stop: reload without starting
+      sessionStorage.removeItem('pc_hash')
+      alert('Sayfa yeniden yüklendi ve iþler durduruldu.')
+      location.reload()
+    })
+
+    // create placeholders for workers; coordinator.js will populate them if present
+    var workersContainer = document.getElementById('workersContainer')
+    var defaultCount = parseInt(sessionStorage.getItem('pc_numWorkers') || '8', 10)
+    for (var i=0;i<defaultCount;i++){
+      var w = document.createElement('div')
+      w.className = 'worker'
+      w.id = 'worker' + i
+      w.innerHTML = '<strong>Worker ' + i + '</strong><div id="worker'+i+'log" style="font-size:12px;margin-top:6px"></div>'
+      workersContainer.appendChild(w)
+    }
+  </script>
+  <script src="coordinator.js"></script>
+</body>
+</html>
